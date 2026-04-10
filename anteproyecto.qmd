@@ -1,0 +1,81 @@
+---
+title: "Anteproyecto - Programación en SIG"
+subtitle: "Estimación de la humedad del suelo en cultivos de arroz mediante machine learning y datos Sentinel-1 a través de R"
+author: "Valentina Ramírez Loaiza"
+date: "2026-04-09"
+lang: es-ES
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    theme: cosmo
+    smooth-scroll: true
+    code-tools: true
+  pdf:
+    toc: true
+    number-sections: true
+    documentclass: article
+    papersize: letter
+    geometry: 
+      - margin=1in
+bibliography: referencias1.bib
+---
+
+## Título del Proyecto
+
+Estimación de la humedad del suelo en cultivos de arroz, mediante machine learning y datos Sentinel-1 a través de R: caso de estudio en el departamento del Tolima, Colombia.
+
+## Introducción y justificación
+
+El arroz (*Oryza sativa* L.) constituye un pilar fundamental para la seguridad alimentaria tanto a nivel global como nacional. Este cereal cubre más del 21 % de las necesidades calóricas humanas y se posiciona como el tercer cereal más importante del mundo, después del trigo y el maíz. Su relevancia se refleja tanto en su volumen de producción (508,7 millones de toneladas) como en su contribución a la seguridad alimentaria global, representando aproximadamente el 20 % de la oferta mundial de cereales [@nawaz2022].
+
+Dado su alta sensibilidad al déficit hídrico, el manejo adecuado de variables como la humedad del suelo resulta indispensable, ya que influye directamente en la fenología y el rendimiento del cultivo [@surendran2021]. El manejo del recurso hídrico se ha convertido en un tema prioritario: la agricultura consume alrededor del 70 % del agua dulce disponible en el mundo, y entre el 30 % y el 40 % de ese volumen se destina al cultivo de arroz, con requerimientos que oscilan entre 500 y 800 litros de agua por kilogramo de arroz producido [@campbell2017; @martinezvega2025].
+
+Por lo anterior, es necesario avanzar hacia sistemas productivos más sostenibles frente a los escenarios de cambio climático y variabilidad hídrica. Para lograr una gestión hídrica óptima, se requiere conocer de manera sistemática y continua la condición hídrica del suelo a lo largo del ciclo fenológico del cultivo [@arouna2023]. Sin embargo, en la práctica tradicional, el manejo del riego se basa principalmente en cronogramas preestablecidos u observaciones visuales empíricas, lo que genera con frecuencia aplicaciones ineficientes de agua [@bwambale2022; @singh2023].
+
+Frente a estas limitaciones, la percepción remota se consolida como una alternativa poderosa para la agricultura de precisión [@weiss2020]. Diversos estudios han demostrado el potencial de sensores térmicos en UAV para mapear variaciones de temperatura e identificar áreas con déficit hídrico, facilitando un riego de precisión [@martinezvega2025].
+
+## Estado del arte
+
+La estimación de la humedad del suelo mediante percepción remota ha evolucionado significativamente en la última década, pasando de métodos empíricos a enfoques basados en **machine learning (ML)** que aprovechan datos de radar de apertura sintética (SAR). Las imágenes **Sentinel-1** destacan por su resolución espacial (10 m) y capacidad de penetración bajo nubes, ideales para regiones tropicales como Colombia [@rahmati2026].
+
+En cultivos de arroz, los algoritmos de ML superan obstáculos físicos al capturar relaciones no lineales entre el *backscatter* SAR, índices ópticos (NDVI, NDWI) y variables auxiliares. Modelos como Random Forest (RF) y XGBoost han alcanzado precisiones de $R^2 > 0.70$ en áreas agrícolas [@lakra2025; @batchu2023]. 
+
+En el contexto específico de arroz paddy, el enmascaramiento preciso es clave; el dataset **GlobalRice20** [@zhang2026] proporciona mapas globales a 20 m para 2015 y 2024 (OA > 92 %), y es ideal para aplicar modelos de humedad del suelo exclusivamente en arroz. Recientemente, el paquete de R **mlhrsm** [@peng2024] ha permitido generar mapas de humedad a 30-500 m usando Quantile Random Forest, aunque su adaptación a Colombia requiere validación local.
+
+## Objetivos
+
+### Objetivo General
+Desarrollar un modelo de machine learning en R para estimar la humedad del suelo en cultivos de arroz utilizando datos Sentinel-1.
+
+### Objetivos Específicos
+1.  Procesar series temporales de Sentinel-1 GRD y variables auxiliares mediante el paquete `mlhrsm` en R.
+2.  Generar mapas de humedad del suelo (0-5 cm) a 30 m de resolución, enmascarados exclusivamente en áreas de arroz con GlobalRice20.
+3.  Evaluar la precisión del modelo mediante métricas estadísticas ($R^2$, RMSE) y validación con productos de referencia (SMAP).
+
+## Área de estudio
+
+La zona de estudio se ubica en el departamento del Tolima, específicamente en el municipio de **El Espinal** y sus alrededores.
+
+## Fuentes de datos
+
+* **Sentinel-1 GRD:** Retrodispersión radar en polarizaciones VV y VH (resolución 10 m). Procesado vía `rgee` [@peng2024].
+* **GlobalRice20:** Máscara binaria de arroz paddy (2024) a 20 m de resolución [@zhang2026].
+* **Variables Auxiliares:** DEM del SRTM y SoilGrids (textura del suelo), junto con índices NDVI de Landsat-8 y Sentinel-2.
+* **SMAP Nivel 3:** Producto de validación diaria a 9 km de resolución [@peng2024].
+
+## Metodología
+
+El flujo de trabajo se basa en el lenguaje **R** utilizando librerías espaciales como `terra`, `sf` y el paquete especializado `mlhrsm`. 
+
+1.  **Preparación:** Autenticación en Google Earth Engine y carga de la máscara GlobalRice20.
+2.  **Procesamiento:** Generación de variables predictoras (SAR + auxiliares).
+3.  **Modelado:** Aplicación del algoritmo para obtener humedad volumétrica a 30 m.
+4.  **Validación:** Comparación estadística frente a datos SMAP mediante agregación espacial.
+5.  **Visualización:** Creación de mapas interactivos con `leaflet`.
+
+## Referencias
+
+::: {#refs}
+:::
